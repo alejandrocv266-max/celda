@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Celda: practica Python</title>
+<meta name="claude:search" content="App para practicar Python, machine learning y redes neuronales desde el teléfono, con lecciones cortas estilo Duolingo. Se responden preguntas, se ordenan líneas, se buscan errores y se escribe código que se ejecuta de verdad. Incluye repaso de fallos y evaluación final. Aspecto de cuaderno Jupyter en amarillo y azul.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FFD43B">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono.png">
+<link rel="apple-touch-icon" href="icono.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Onest:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--papel:light-dark(#fff,#0f2030);--tinta:light-dark(#13293d,#e8f0f7);--gris:light-dark(#53687b,#9fb3c5);
+--suave:light-dark(#edf3f9,#1a3044);--linea:light-dark(#cbd8e4,#34506a);--azul:light-dark(#2b5b84,#8fc1ea);--ok:light-dark(#12734a,#6fd6a5);--okf:light-dark(#dff5ea,#123d2d);
+--mal:light-dark(#b92d1a,#ff9f8f);--malf:light-dark(#fde8e4,#4a1f1a);--sol:#ffd43b;--noche:#13293d;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--papel);color:var(--tinta);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip;min-height:100dvh;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+main{flex:1;display:flex;flex-direction:column}main>*{width:100%}.ej{flex-shrink:0}.pie{margin-top:auto}
+button,textarea,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+h1,h2,h3,p{margin:0}h1:focus{outline:0}
+code,pre{font-family:var(--mono);font-size:.92em}code{overflow-wrap:anywhere}
+.col{max-width:640px;margin-inline:auto;padding-inline:16px}
+.sol{background:var(--sol);color:var(--noche)}
+.btn{min-height:52px;padding:10px 20px;border:0;border-radius:12px;background:var(--noche);color:#fff;font-weight:600;width:100%}
+main .btn{background:light-dark(#13293d,#ffd43b);color:light-dark(#fff,#13293d)}.sol .btn{background:var(--noche)!important;color:#fff!important}
+.btn:disabled{opacity:.4;cursor:default}
+main .btn.otro{background:none;color:var(--azul);border:2px solid var(--linea)}
+
+/* Ruta */
+.portada{padding-block:22px 24px}
+.marca{font:700 1.05rem var(--mono)}
+.portada h1{font-size:clamp(1.9rem,8vw,2.6rem);font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:18px 0 6px;text-wrap:balance}
+.portada .btn{margin-top:18px}
+.semana{display:flex;gap:6px;margin-top:20px;align-items:end}
+.semana span{flex:1;text-align:center;font-size:.82rem}.semana b{display:block;font:700 1.05rem var(--mono);white-space:pre}
+.grupo{font-size:1.4rem;font-weight:800;margin:32px 0 8px}
+details{border-top:1px solid var(--linea)}
+summary{min-height:60px;display:flex;align-items:center;gap:12px;list-style:none;cursor:pointer;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary small{display:block;color:var(--gris);font-weight:400;font-size:.86rem}
+summary i{margin-left:auto;font:700 .95rem var(--mono);color:var(--gris);white-space:nowrap}
+.celda{display:grid;grid-template-columns:52px 1fr auto;align-items:center;width:100%;min-height:54px;margin-bottom:8px;border:1px solid var(--linea);border-radius:10px;background:var(--suave);text-align:left;padding:8px 14px 8px 0}
+.celda b{font:700 1rem var(--mono);color:var(--azul);text-align:center;white-space:pre}
+.celda.va{border:2px solid var(--azul)}
+.celda em{font-style:normal;color:var(--gris);font-size:.9rem}
+details>div{padding-bottom:10px}
+
+/* Navegación */
+nav{position:sticky;bottom:0;background:var(--papel);border-top:1px solid var(--linea);display:flex;justify-content:center}
+nav a{flex:1;max-width:210px;min-height:56px;display:grid;place-content:center;color:var(--gris);text-decoration:none;font-weight:600}
+nav a[aria-current]{color:var(--tinta);box-shadow:inset 0 4px var(--sol)}
+body.ses nav{display:none}
+
+/* Ejercicio */
+.cab{display:flex;gap:12px;align-items:center;padding-block:10px}
+.cab button{width:44px;height:44px;border:0;background:none;font-size:1.7rem;line-height:1}
+progress{flex:1;height:12px;appearance:none;border:0;border-radius:6px;overflow:hidden;background:var(--suave)}
+progress::-webkit-progress-bar{background:var(--suave)}progress::-webkit-progress-value{background:var(--sol)}progress::-moz-progress-bar{background:var(--sol)}
+.ej{display:grid;gap:16px;padding-block:8px 24px}
+.ej h1{font-size:1.28rem;line-height:1.35;font-weight:600;white-space:pre-line}
+.nota{background:var(--suave);border-radius:12px;padding:14px 16px}
+pre{margin:0;overflow-x:auto;background:var(--suave);border-radius:10px;padding:14px;line-height:1.65}
+.ops{display:grid;gap:10px}
+.op{min-height:54px;padding:12px 16px;border:2px solid var(--linea);border-radius:12px;background:none;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
+.op[aria-pressed=true]{border-color:var(--azul);background:var(--suave)}
+.bien,.op.bien[aria-pressed]{border-color:var(--ok)!important;background:var(--okf)!important}.fallo,.op.fallo[aria-pressed]{border-color:var(--mal)!important;background:var(--malf)!important}
+.escribe{width:100%;min-height:54px;padding:12px 14px;border:2px solid var(--linea);border-radius:12px;background:none;font:16px var(--mono)}
+.hueco{display:inline-block;min-width:52px;min-height:32px;padding:0 8px;border:0;border-bottom:3px solid var(--azul);background:var(--papel);font:inherit;font-weight:700}
+.fichas{display:flex;flex-wrap:wrap;gap:8px;min-height:48px}
+.ficha{min-height:46px;padding:8px 14px;border:2px solid var(--linea);border-radius:10px;background:none;font:15px var(--mono)}
+.ficha:disabled{opacity:.25}
+.lin{display:grid;gap:6px}
+.lin button{display:block;width:100%;min-height:44px;padding:8px 10px;border:2px solid var(--linea);border-radius:8px;background:none;text-align:left;font:14px/1.45 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.lin button[aria-pressed=true]{border-color:var(--azul);background:var(--suave)}
+.arma{min-height:60px;border-radius:10px;background:var(--suave);padding:8px}.arma:empty::before{content:"Toca las líneas en el orden correcto";color:var(--gris);display:block;padding:8px}
+.arma button{background:var(--papel)}
+.editor{width:100%;min-height:210px;border:2px solid var(--linea);border-radius:10px 10px 0 0;padding:12px;font:16px/1.55 var(--mono);background:var(--suave);resize:vertical;white-space:pre;overflow-x:auto;tab-size:4;display:block}
+.teclas{display:flex;overflow-x:auto;gap:4px;background:var(--linea);padding:4px;border-radius:0 0 10px 10px}
+.teclas button{flex:1 0 40px;height:44px;border:0;border-radius:6px;background:var(--papel);font:700 1rem var(--mono)}
+.sale{white-space:pre-wrap;overflow-wrap:anywhere}
+.sale.e{background:var(--malf);color:var(--mal)}
+.pie{position:sticky;bottom:0;background:var(--papel);border-top:1px solid var(--linea);padding-block:12px}
+.pie.si{background:var(--okf)}.pie.no{background:var(--malf)}
+.pie h2{font-size:1.1rem}.pie.si h2{color:var(--ok)}.pie.no h2{color:var(--mal)}
+.pie p{margin-bottom:12px}.pie .col{display:grid;gap:4px}.pie pre{background:var(--papel);max-height:32vh;margin-bottom:10px}
+.dos{display:flex;gap:10px}
+.link{border:0;background:none;color:var(--azul);font-weight:600;min-height:44px;padding:0 4px;text-align:left;text-decoration:underline;text-underline-offset:3px}
+
+/* Resultado y evaluación */
+.nota-final{font:700 clamp(4rem,24vw,7rem)/1 var(--mono);letter-spacing:-.06em}
+.barra{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-block:12px}.barra div{grid-column:1/-1;height:10px;border-radius:5px;background:var(--suave);overflow:hidden}.barra div i{display:block;height:100%;background:var(--azul)}
+.sec{display:grid;gap:14px;padding-block:24px 32px}.sec h1{font-size:1.9rem;font-weight:800;line-height:1.1}.sec h2{font-size:1.2rem}
+select{min-height:50px;width:100%;border:2px solid var(--linea);border-radius:12px;background:var(--papel);padding:0 12px}
+#bak{padding-block:16px;margin-top:20px}#bak .escribe{margin-block:10px}
+@media(prefers-reduced-motion:no-preference){.pie.si .col,.pie.no .col{animation:sube .18s ease-out}@keyframes sube{from{transform:translateY(12px)}}}
+</style>
+</head>
+<body>
+<main id="m"><p class="col" style="padding-block:40px">Cargando lecciones…</p></main>
+<nav aria-label="Secciones"><a href="#ruta">Ruta</a><a href="#repaso">Repaso</a><a href="#evaluacion">Evaluación</a></nav>
+<script src="contenido.js"></script>
+<script>
+{
+const $ = (s, p = document) => p.querySelector(s), M = $('#m');
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
+const md = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+const mezcla = a => { a = [...a]; for (let i = a.length; i > 1;) { const j = Math.random() * i-- | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const dia = (menos = 0) => { const d = new Date(); d.setDate(d.getDate() - menos); return d.toLocaleDateString('sv'); };
+
+/* ---------- Avance guardado ---------- */
+const LLAVE = 'celda';
+const NUEVO = { n: 0, h: {}, d: [], f: [], b: {}, x: [] }; // celdas corridas, lecciones hechas, días, fallos, borradores, exámenes
+const ID = /^\d+\.\d+\.\d+$/;
+const ejer = id => { const [u, l, e] = id.split('.'); return UNIDADES[u]?.l[l]?.e[e]; };
+function sanea(o) {
+  if (!o || typeof o !== 'object' || typeof o.h !== 'object' || !Array.isArray(o.d)) return null;
+  const s = { ...NUEVO, n: +o.n || 0, h: {}, b: {} };
+  for (const k in o.h) { const [u, l] = k.split('.'); if (UNIDADES[u]?.l[l]) s.h[k] = { p: +o.h[k]?.p || 0, n: +o.h[k]?.n || 0 }; }
+  s.d = o.d.filter(x => /^\d{4}-\d\d-\d\d$/.test(x));
+  s.f = (Array.isArray(o.f) ? o.f : []).filter(x => ID.test(x) && ejer(x));
+  for (const k in o.b || {}) if (ID.test(k) && ejer(k)) s.b[k] = String(o.b[k]);
+  s.x = (Array.isArray(o.x) ? o.x : []).map(x => ({ f: String(x.f), p: +x.p || 0, a: String(x.a) }));
+  return s;
+}
+let S;
+try { S = sanea(JSON.parse(localStorage.getItem(LLAVE))); } catch {}
+S ||= structuredClone(NUEVO);
+const guarda = () => { try { localStorage.setItem(LLAVE, JSON.stringify(S)); } catch {} };
+const hoy = () => { if (!S.d.includes(dia())) S.d.push(dia()); };
+const racha = () => { let n = 0, i = S.d.includes(dia()) ? 0 : 1; while (S.d.includes(dia(i + n))) n++; return n; };
+
+/* ---------- Python ---------- */
+let W, espera, cuenta = 0;
+function obrero() {
+  if (W) return W;
+  W = new Worker('worker.js');
+  W.onmessage = ({ data }) => espera?.(data);
+  W.onerror = () => espera?.({ red: true, id: cuenta });
+  return W;
+}
+function python(codigo, prueba, avisa) {
+  const id = ++cuenta;
+  let w;
+  try { w = obrero(); } catch { return Promise.resolve({ red: true }); }
+  avisa('Preparando Python… la primera vez descarga unos megas');
+  return new Promise(fin => {
+    let reloj = setTimeout(() => acaba({ red: true }, true), 120000); // descarga atorada
+    const acaba = (r, mata) => { clearTimeout(reloj); espera = null; if (mata) { w.terminate(); W = null; } fin(r); };
+    espera = d => {
+      if (d.id !== id) return;
+      if (d.red) return acaba(d, true);
+      if (!d.corre) return acaba(d);
+      avisa('Ejecutando…');
+      clearTimeout(reloj);
+      // ponytail: 30 s fijos; alcanza para importar scikit-learn en un teléfono lento
+      reloj = setTimeout(() => acaba({ ok: false, salida: '', error: 'Tu código no terminó en 30 segundos. ¿Hay un ciclo infinito?' }, true), 30000);
+    };
+    w.postMessage({ id, codigo, prueba });
+  });
+}
+
+/* ---------- Tipos de ejercicio: dibujan en la caja y regresan { listo, califica, marca } ---------- */
+const compacta = s => s.replace(/[“”"‘’]/g, "'").replace(/\s+/g, ' ').replace(/ ?([,()[\]{}:]) ?/g, '$1').trim();
+const TIPOS = {
+  op(e, caja, cambio) {
+    let sel;
+    const mono = e.o.some(o => /[()[\]=]/.test(o) && !/ (que|de|con|se|a|el|la|un|al) /.test(o));
+    caja.innerHTML = `${e.c ? `<pre>${esc(e.c)}</pre>` : ''}<div class="ops">${mezcla(e.o).map(o => `<button class="op" aria-pressed="false" data-v="${esc(o)}">${mono ? `<code>${esc(o)}</code>` : esc(o)}</button>`).join('')}</div>`;
+    const bs = [...caja.querySelectorAll('.op')];
+    bs.forEach(b => b.onclick = () => { sel = b; bs.forEach(x => x.ariaPressed = x === b); cambio(); });
+    return { listo: () => sel, califica: () => sel.dataset.v === e.o[0], sol: e.o[0],
+      marca() { bs.forEach(b => { b.disabled = true; if (b.dataset.v === e.o[0]) b.classList.add('bien'); else if (b === sel) b.classList.add('fallo'); }); } };
+  },
+  sal(e, caja, cambio) {
+    caja.innerHTML = `<pre>${esc(e.c)}</pre><input class="escribe" id="resp" aria-label="Tu respuesta" placeholder="Escribe la salida exacta" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">`;
+    const i = $('input', caja); i.oninput = cambio;
+    i.onkeydown = v => { if (v.key === 'Enter') $('#ok')?.click(); };
+    return { listo: () => i.value.trim(), califica: () => compacta(i.value) === compacta(e.a), sol: e.a,
+      marca(ok) { i.disabled = true; i.classList.add(ok ? 'bien' : 'fallo'); } };
+  },
+  hue(e, caja, cambio) {
+    const puestas = e.a.map(() => null), fichas = mezcla([...e.a, ...e.d]);
+    let n = 0;
+    caja.innerHTML = `<pre>${esc(e.c).replace(/___/g, () => `<button class="hueco" data-h="${n++}"></button>`)}</pre><div class="fichas">${fichas.map((f, i) => `<button class="ficha" data-f="${i}">${esc(f)}</button>`).join('')}</div>`;
+    const hs = [...caja.querySelectorAll('.hueco')], fs = [...caja.querySelectorAll('.ficha')];
+    const pinta = () => { hs.forEach((h, i) => { h.textContent = puestas[i] == null ? '' : fichas[puestas[i]]; h.ariaLabel = puestas[i] == null ? `Hueco ${i + 1}, vacío` : `Quitar ${h.textContent}`; }); fs.forEach((f, i) => f.disabled = puestas.includes(i)); cambio(); };
+    hs.forEach((h, i) => h.onclick = () => { puestas[i] = null; pinta(); });
+    fs.forEach((f, i) => f.onclick = () => { const h = puestas.indexOf(null); if (h >= 0) { puestas[h] = i; pinta(); } });
+    pinta();
+    const bien = i => fichas[puestas[i]] === e.a[i];
+    let q = 0;
+    return { listo: () => !puestas.includes(null), califica: () => e.a.every((_, i) => bien(i)), sol: e.c.replace(/___/g, () => e.a[q++]),
+      marca() { fs.forEach(f => f.disabled = true); hs.forEach((h, i) => { h.disabled = true; h.classList.add(bien(i) ? 'bien' : 'fallo'); }); } };
+  },
+  ord(e, caja, cambio) {
+    const orden = e.c.split('\n');
+    let pila; do pila = mezcla(orden); while (pila.join('\n') === e.c);
+    const sel = [];
+    caja.innerHTML = '<div class="lin arma"></div><div class="lin pila"></div>';
+    const [arma, resto] = caja.children;
+    const pinta = () => {
+      const b = i => `<button data-i="${i}">${esc(pila[i])}</button>`;
+      arma.innerHTML = sel.map(b).join('');
+      resto.innerHTML = pila.map((_, i) => sel.includes(i) ? '' : b(i)).join('');
+      cambio();
+    };
+    arma.onclick = v => { const b = v.target.closest('button'); if (b) { sel.splice(sel.indexOf(+b.dataset.i), 1); pinta(); } };
+    resto.onclick = v => { const b = v.target.closest('button'); if (b) { sel.push(+b.dataset.i); pinta(); } };
+    pinta();
+    return { listo: () => sel.length === pila.length, califica: () => sel.map(i => pila[i]).join('\n') === e.c, sol: e.c,
+      marca() { [...arma.children].forEach((b, i) => { b.disabled = true; b.classList.add(b.textContent === orden[i] ? 'bien' : 'fallo'); }); } };
+  },
+  bug(e, caja, cambio) {
+    let sel;
+    caja.innerHTML = `<div class="lin">${e.c.split('\n').map(l => `<button aria-pressed="false">${esc(l) || ' '}</button>`).join('')}</div>`;
+    const bs = [...caja.querySelectorAll('button')];
+    bs.forEach((b, i) => b.onclick = () => { sel = i + 1; bs.forEach(x => x.ariaPressed = x === b); cambio(); });
+    return { listo: () => sel, califica: () => sel === e.a, sol: `Línea ${e.a}: ${e.c.split('\n')[e.a - 1].trim()}`,
+      marca() { bs.forEach((b, i) => { b.disabled = true; if (i + 1 === e.a) b.classList.add('bien'); else if (i + 1 === sel) b.classList.add('fallo'); }); } };
+  },
+  cod(e, caja, cambio, id) {
+    caja.innerHTML = `<div><textarea class="editor" id="cod" aria-label="Tu código" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+      <div class="teclas">${['⇥', ':', '(', ')', '[', ']', '=', '"', '_', '{', '}', '*', '/', '%', '+', '-', '<', '>', '#'].map(t => `<button aria-label="${t === '⇥' ? 'Sangría' : esc(t)}">${esc(t)}</button>`).join('')}</div></div>
+      <pre class="sale" role="status" hidden></pre>
+      <div class="dos">${ses.modo === 'examen' ? '' : '<button class="link" id="pista">Ver pista</button><button class="link" id="versol">Ver solución</button>'}<button class="link" id="cero">Empezar de nuevo</button></div>`;
+    const t = $('textarea', caja), out = $('.sale', caja);
+    const examen = ses.modo === 'examen'; // sin borradores: podrían traer la solución
+    t.value = (!examen && S.b[id]) || e.s;
+    const anota = () => { if (!examen) { S.b[id] = t.value; guarda(); } cambio(); };
+    const mete = x => { t.focus(); t.setRangeText(x, t.selectionStart, t.selectionEnd, 'end'); anota(); };
+    t.oninput = anota;
+    t.addEventListener('beforeinput', v => { // conserva la sangría al cambiar de línea
+      if (v.inputType !== 'insertLineBreak' && v.inputType !== 'insertParagraph') return;
+      v.preventDefault();
+      const l = t.value.slice(0, t.selectionStart).split('\n').pop();
+      mete('\n' + /^ */.exec(l)[0] + (/:\s*$/.test(l) ? '    ' : ''));
+    });
+    $('.teclas', caja).onpointerdown = v => v.preventDefault(); // no cierra el teclado
+    $('.teclas', caja).onclick = v => { const b = v.target.closest('button'); if (b) mete(b.textContent === '⇥' ? '    ' : b.textContent); };
+    $('#cero', caja).onclick = () => { t.value = e.s; anota(); };
+    const di = (x, err) => { out.hidden = false; out.textContent = x; out.classList.toggle('e', !!err); };
+    if ($('#pista', caja)) {
+      $('#pista', caja).onclick = () => { out.hidden = false; out.classList.remove('e'); out.innerHTML = md(e.pista); };
+      $('#versol', caja).onclick = () => cierra(false);
+    }
+    return { listo: () => t.value.trim(), sol: e.sol, reintenta: true,
+      async califica() {
+        const r = await python(t.value.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/\u00a0/g, ' '), e.t, di);
+        if (r.red) { di('No se pudo descargar Python. Revisa tu conexión e inténtalo otra vez, o salta este ejercicio: no cuenta en contra.', true); return null; }
+        if (ses?.modo === 'examen') return r.ok;
+        di((r.salida ? 'Salida:\n' + r.salida.trimEnd() + (r.error ? '\n\n' : '') : '') + r.error || 'Todo correcto.', !r.ok);
+        return r.ok;
+      },
+      marca() { caja.querySelectorAll('textarea,button').forEach(x => x.disabled = true); } };
+  },
+};
+
+/* ---------- Sesión: lección, repaso o examen ---------- */
+let ses, act;
+function inicia(modo, ids, extra = {}) {
+  ses = { modo, cola: [...ids], total: ids.length, hechos: 0, malos: new Set(), ...extra };
+  if (ids.some(i => ejer(i).k === 'cod')) try { obrero(); } catch {}
+  if (location.hash === '#sesion') dibuja(); else location.hash = 'sesion';
+}
+function pantalla() {
+  const id = ses.cola[0], e = ejer(id), [u, l] = id.split('.');
+  M.innerHTML = `<div class="col cab"><button id="salir" aria-label="Salir">×</button><progress max="${ses.total}" value="${ses.hechos}" aria-label="Avance"></progress></div>
+    <div class="col ej">${ses.nota ? `<div class="nota">${md(ses.nota)}</div>` : ses.modo !== 'leccion' ? `<p style="color:var(--gris)">${esc(UNIDADES[u].t)}</p>` : ''}<h1 tabindex="-1">${md(e.q)}</h1><div class="ej" id="caja" style="padding:0"></div></div>
+    <div class="pie"><div class="col"><button class="btn" id="ok" disabled>${e.k === 'cod' ? 'Ejecutar y comprobar' : 'Comprobar'}</button></div></div>`;
+  ses.nota = '';
+  const ok = $('#ok');
+  $('#salir').onclick = () => { location.hash = ses.modo === 'leccion' ? 'ruta' : ses.modo === 'repaso' ? 'repaso' : 'evaluacion'; };
+  act = null;
+  act = TIPOS[e.k](e, $('#caja'), () => { if (act) ok.disabled = !act.listo(); }, id);
+  ok.disabled = !act.listo();
+  ok.onclick = async () => {
+    const mia = act;
+    ok.disabled = true;
+    const r = await act.califica();
+    if (act !== mia || !ses) return; // salió mientras corría
+    ok.disabled = false;
+    if (r === null) {
+      if (!$('#salta')) {
+        ok.insertAdjacentHTML('afterend', '<button class="link" id="salta">Saltar este ejercicio</button>');
+        $('#salta').onclick = () => { ses.cola.shift(); ses.malos.delete(id); ses.total--; if (ses.ids) ses.ids = ses.ids.filter(x => x !== id); sigue(); };
+      }
+      return;
+    }
+    if (!r && act.reintenta && ses.modo !== 'examen') { ok.textContent = 'Intentar de nuevo'; return; }
+    cierra(r);
+  };
+  scrollTo(0, 0); $('h1', M).focus({ preventScroll: true });
+}
+function cierra(ok) {
+  const id = ses.cola.shift(), e = ejer(id);
+  delete S.b[id];
+  if (ok) { ses.hechos++; if (!ses.malos.has(id)) S.f = S.f.filter(x => x !== id); }
+  else { ses.malos.add(id); if (!S.f.includes(id)) S.f.push(id); if (ses.modo === 'examen') ses.hechos++; else ses.cola.push(id); }
+  hoy(); guarda();
+  if (ses.modo === 'examen') return sigue();
+  act.marca(ok);
+  const pie = $('.pie');
+  pie.classList.add(ok ? 'si' : 'no');
+  pie.innerHTML = `<div class="col" role="status"><h2>${ok ? 'Correcto' : e.k === 'cod' ? 'Una solución posible' : 'La respuesta era'}</h2>${ok ? '' : `<pre>${esc(act.sol)}</pre>`}${e.x ? `<p>${md(e.x)}</p>` : ''}<button class="btn" id="sig">Continuar</button></div>`;
+  $('#sig').onclick = sigue; $('#sig').focus({ preventScroll: true });
+}
+function sigue() {
+  if (ses.cola.length) return pantalla();
+  act = null;
+  if (!ses.total) { location.hash = 'ruta'; return; }
+  const pct = Math.round(100 * (ses.total - ses.malos.size) / ses.total);
+  if (ses.modo === 'examen') return califica(pct);
+  if (ses.modo === 'leccion') { S.h[ses.lec] = { p: Math.max(pct, S.h[ses.lec]?.p || 0), n: ++S.n }; guarda(); }
+  const prox = ses.modo === 'leccion' && siguiente();
+  M.innerHTML = `<div class="col sec"><p class="nota-final">[${ses.modo === 'leccion' ? S.n : pct + '%'}]</p>
+    <h1 tabindex="-1">${ses.modo === 'leccion' ? 'Lección terminada' : 'Repaso terminado'}</h1>
+    <p>${ses.malos.size ? `Acertaste ${ses.total - ses.malos.size} de ${ses.total} al primer intento. Lo que fallaste te espera en Repaso.` : `Acertaste las ${ses.total} al primer intento.`} Llevas ${racha()} ${racha() === 1 ? 'día' : 'días seguidos'}.</p>
+    ${prox ? `<button class="btn" id="prox">Seguir con ${esc(nombre(prox))}</button>` : ''}<button class="btn otro" id="fin">${prox ? 'Volver a la ruta' : 'Terminar'}</button></div>`;
+  ses = null;
+  if (prox) $('#prox').onclick = () => leccion(prox);
+  $('#fin').onclick = () => { location.hash = 'ruta'; };
+  scrollTo(0, 0); $('h1', M).focus();
+}
+const nombre = k => { const [u, l] = k.split('.'); return UNIDADES[u].l[l].n; };
+const todas = UNIDADES.flatMap((u, i) => u.l.map((_, j) => `${i}.${j}`));
+const siguiente = () => { // la que sigue a la más reciente; si no, la primera pendiente
+  const ult = Object.entries(S.h).sort((a, b) => b[1].n - a[1].n)[0]?.[0], i = todas.indexOf(ult);
+  return [...todas.slice(i + 1), ...todas].find(k => !S.h[k]);
+};
+function leccion(k) {
+  const [u, l] = k.split('.'), L = UNIDADES[u].l[l];
+  inicia('leccion', L.e.map((_, i) => `${k}.${i}`), { lec: k, nota: L.nota });
+}
+
+/* ---------- Examen ---------- */
+const TEMAS = { todo: ['Todo el curso', () => true], py: ['Python', u => u.g === 'py'], ia: ['Machine learning y redes', u => u.g !== 'py'], visto: ['Solo lo que ya practiqué', (u, i) => u.l.some((_, j) => S.h[`${i}.${j}`])] };
+function examen(tema) {
+  const us = UNIDADES.map((u, i) => i).filter(i => TEMAS[tema][1](UNIDADES[i], i));
+  // De lo fácil a lo difícil; dentro de cada nivel se reparte entre unidades y se reservan 3 de escribir código.
+  const nivel = (l, n, filtro) => {
+    const por = mezcla(us).map(u => mezcla(UNIDADES[u].l[l].e.map((e, i) => [`${u}.${l}.${i}`, e])).filter(([, e]) => filtro(e)).map(x => x[0]));
+    const r = []; while (r.length < n && por.some(p => p.length)) for (const p of por) if (p.length && r.length < n) r.push(p.pop());
+    return r;
+  };
+  const si = () => true;
+  const ids = [...nivel(0, 6, si), ...nivel(1, 7, si), ...nivel(2, 4, e => e.k !== 'cod'), ...nivel(2, 3, e => e.k === 'cod')];
+  inicia('examen', ids, { tema, ids });
+}
+function califica(pct) {
+  const por = {};
+  ses.ids.forEach(id => { const u = id.split('.')[0]; (por[u] ||= [0, 0])[1]++; if (!ses.malos.has(id)) por[u][0]++; });
+  S.x.push({ f: dia(), p: pct, a: ses.tema }); guarda();
+  const malos = [...ses.malos];
+  M.innerHTML = `<div class="col sec"><p class="nota-final">${pct}</p><h1 tabindex="-1">${pct >= 80 ? 'Aprobaste la evaluación' : 'Aún no llegas a 80'}</h1>
+    <p>${ses.total - malos.length} de ${ses.total} correctas.${malos.length ? ' Las que fallaste ya están en Repaso.' : ''}</p>
+    <h2>Por unidad</h2><div>${Object.entries(por).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]).map(([u, [a, t]]) => `<div class="barra"><span>${esc(UNIDADES[u].t)}</span><b>${a} de ${t}</b><div><i style="width:${100 * a / t}%"></i></div></div>`).join('')}</div>
+    ${malos.length ? `<button class="btn" id="rep">Repasar las que fallé</button>` : ''}<button class="btn otro" id="fin">Terminar</button></div>`;
+  ses = null;
+  if (malos.length) $('#rep').onclick = () => inicia('repaso', malos);
+  $('#fin').onclick = () => { location.hash = 'evaluacion'; };
+  scrollTo(0, 0); $('h1', M).focus();
+}
+
+/* ---------- Pantallas ---------- */
+const GRUPOS = { py: 'Python', ml: 'Machine learning', rn: 'Redes neuronales' };
+const VISTAS = {
+  ruta() {
+    const va = siguiente(), n = racha();
+    const semana = [6, 5, 4, 3, 2, 1, 0].map(i => { const d = new Date(); d.setDate(d.getDate() - i); return `<span><b>${S.d.includes(dia(i)) ? '[✓]' : '[ ]'}</b>${i ? d.toLocaleDateString('es-MX', { weekday: 'short' }).replace('.', '') : 'hoy'}</span>`; }).join('');
+    M.innerHTML = `<header class="sol"><div class="col portada"><p class="marca">[*] Celda</p>
+      <h1>${va ? esc(nombre(va)) : 'Terminaste toda la ruta'}</h1><p>${va ? `${esc(UNIDADES[va.split('.')[0]].t)} · 4 ejercicios` : 'Mantén lo aprendido con repasos y evaluaciones.'}</p>
+      ${va ? `<button class="btn" data-k="${va}">${S.n ? 'Continuar' : 'Empezar'}</button>` : ''}
+      <div class="semana" role="img" aria-label="Racha en días: ${n}">${semana}</div></div></header>
+      <div class="col">${Object.entries(GRUPOS).map(([g, t]) => `<h2 class="grupo">${t}</h2>` + UNIDADES.map((u, i) => {
+        if (u.g !== g) return '';
+        const h = u.l.filter((_, j) => S.h[`${i}.${j}`]).length;
+        return `<details${va?.split('.')[0] == i ? ' open' : ''}><summary><span>${esc(u.t)}<small>${esc(u.cap)}</small></span><i>${h} de ${u.l.length}</i></summary><div>${u.l.map((l, j) => {
+          const k = `${i}.${j}`, r = S.h[k];
+          return `<button class="celda${k === va ? ' va' : ''}" data-k="${k}"><b>[${r ? r.n : k === va ? '*' : ' '}]</b><span>${esc(l.n)}</span><em>${r ? r.p + '%' : ''}</em></button>`;
+        }).join('')}</div></details>`;
+      }).join('')).join('')}
+      <details id="bak"><summary>Respaldo del avance</summary><p>Tu avance vive en este dispositivo. Copia el respaldo para guardarlo o pasarlo a otro teléfono.</p>
+        <button class="btn otro" id="copia" style="margin-top:12px">Copiar respaldo</button>
+        <textarea class="escribe" id="pega" rows="3" aria-label="Respaldo a restaurar" placeholder="Pega aquí un respaldo"></textarea>
+        <button class="btn otro" id="restaura">Restaurar respaldo</button><p id="aviso" role="status"></p></details></div>`;
+    M.querySelectorAll('[data-k]').forEach(b => b.onclick = () => leccion(b.dataset.k));
+    $('#copia').onclick = async () => {
+      const t = JSON.stringify(S);
+      try { await navigator.clipboard.writeText(t); $('#aviso').textContent = 'Respaldo copiado. Pégalo en una nota o mensaje para ti.'; }
+      catch { $('#pega').value = t; $('#pega').select(); $('#aviso').textContent = 'Copia el texto seleccionado.'; }
+    };
+    $('#restaura').onclick = () => {
+      let s; try { s = sanea(JSON.parse($('#pega').value)); } catch {}
+      if (!s) { $('#aviso').textContent = 'Ese texto no es un respaldo completo. Cópialo de nuevo desde el otro dispositivo.'; return; }
+      S = s; guarda(); VISTAS.ruta(); $('#bak').open = true; $('#aviso').textContent = 'Avance restaurado.';
+    };
+  },
+  repaso() {
+    const n = S.f.length;
+    M.innerHTML = `<div class="col sec"><h1 tabindex="-1">${n ? `${n} ${n === 1 ? 'ejercicio' : 'ejercicios'} por repasar` : 'Nada pendiente'}</h1>
+      <p>${n ? 'Son los que fallaste. Al acertar uno al primer intento, sale de esta lista.' : 'Lo que falles en lecciones y evaluaciones aparecerá aquí. Mientras, puedes mezclar ejercicios ya vistos.'}</p>
+      ${n ? `<button class="btn" id="rep">Repasar ${Math.min(n, 8)}</button>` : ''}
+      ${Object.keys(S.h).length ? `<button class="btn otro" id="mix">Mezclar 8 ya vistos</button>` : `<button class="btn${n ? ' otro' : ''}" id="ir">Empezar la primera lección</button>`}</div>`;
+    if (n) $('#rep').onclick = () => inicia('repaso', S.f.slice(0, 8));
+    if ($('#mix')) $('#mix').onclick = () => inicia('repaso', mezcla(Object.keys(S.h).flatMap(k => { const [u, l] = k.split('.'); return UNIDADES[u].l[l].e.map((_, i) => `${k}.${i}`); })).slice(0, 8));
+    if ($('#ir')) $('#ir').onclick = () => leccion(siguiente());
+  },
+  evaluacion() {
+    const visto = Object.keys(S.h).length;
+    M.innerHTML = `<div class="col sec"><h1 tabindex="-1">Evaluación</h1>
+      <p>Hasta 20 preguntas de teoría y práctica, de lo sencillo a lo difícil, con 3 de escribir código. No hay pistas y el resultado sale al final. Se aprueba con 80.</p>
+      <label for="tema"><b>¿Qué quieres evaluar?</b></label>
+      <select id="tema">${Object.entries(TEMAS).filter(([k]) => k !== 'visto' || visto).map(([k, [t]]) => `<option value="${k}"${k === 'visto' ? ' selected' : ''}>${t}</option>`).join('')}</select>
+      <button class="btn" id="va">Empezar evaluación</button>
+      ${S.x.length ? `<h2>Tus resultados</h2><div>${S.x.slice(-10).reverse().map(x => `<div class="barra"><span>${esc(x.f)} · ${esc(TEMAS[x.a]?.[0] || '')}</span><b>${x.p}</b><div><i style="width:${Math.min(100, x.p)}%"></i></div></div>`).join('')}</div>` : ''}</div>`;
+    $('#va').onclick = () => examen($('#tema').value);
+  },
+};
+function dibuja() {
+  let v = location.hash.slice(1);
+  if (v === 'sesion' && ses) { document.body.classList.add('ses'); return pantalla(); }
+  ses = act = null; document.body.classList.remove('ses');
+  if (!VISTAS[v]) v = 'ruta';
+  document.querySelectorAll('nav a').forEach(a => a.hash === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  VISTAS[v](); scrollTo(0, 0);
+}
+addEventListener('hashchange', dibuja);
+if (location.hash === '#sesion') history.replaceState(null, '', '#ruta');
+dibuja();
+try { navigator.serviceWorker?.register('sw.js').catch(() => {}); navigator.storage?.persist?.().catch(() => {}); } catch {}
+}
+</script>
+</body>
+</html>
